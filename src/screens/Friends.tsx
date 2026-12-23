@@ -18,8 +18,9 @@ export function FriendsScreen({ me }: { me: Me }) {
   const [bots, setBots] = useState<Friend[] | null>(null);
 
   const load = useCallback(() => {
-    api.listFriends().then(setFriends).catch((e) => setMsg(e.message));
-    api.listBots().then(setBots).catch(() => {});
+    // Shown together: a row arriving late would push Play out from under a finger.
+    Promise.all([api.listFriends(), api.listBots().catch(() => [])])
+      .then(([f, b]) => { setFriends(f); setBots(b); }).catch((e) => setMsg(e.message));
   }, []);
   useEffect(load, [load]);
 
